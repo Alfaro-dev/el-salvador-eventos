@@ -1,0 +1,189 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { id: '1' } },
+    { params: { id: '2' } },
+    { params: { id: '3' } },
+    { params: { id: '4' } },
+    { params: { id: '5' } },
+  ];
+}
+
+const { id } = Astro.params;
+
+const sampleEvent = {
+  id: '1',
+  title: 'Festival de la Rosa 2026',
+  description: `El festival más grande de música electrónica regresa a San Salvador con DJs internacionales y experiencias inmersivas.
+
+🎧 Lineup confirmado:
+• DJ César (El Salvador)
+• María José (México)
+• SoundWave (Colombia)
+• Luna Electrónica (España)
+
+🎨 Actividades:
+• Zonas de arte digital
+• Instalaciones interactivas
+• Food trucks con gastronomía internacional
+• Zona VR con experiencias inmersivas
+
+No te pierdas la oportunidad de vivir una noche mágica en el corazón de San Salvador.`,
+  date: '2026-04-25',
+  time: '6:00 PM - 2:00 AM',
+  location: 'Parque de la Línea, San Salvador',
+  category: 'musica',
+  price: 'Gratis',
+  organizer: 'Club de Leones San Salvador'
+};
+
+const sampleComments = [
+  { id: '1', userId: 'user1', userEmail: 'maria@gmail.com', text: '¡Excelente evento! Ya tengo mis和朋友准备一起去', createdAt: { toDate: () => new Date() } },
+  { id: '2', userId: 'user2', userEmail: 'carlos@yahoo.com', text: '¿Habrá estacionamiento disponible?', createdAt: { toDate: () => new Date() } }
+];
+
+const event = sampleEvent;
+const comments = sampleComments;
+
+const formatDate = (dateStr: string) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+const getCategoryIcon = (cat: string) => {
+  const icons: Record<string, string> = {
+    musica: '🎵',
+    cultural: '🎭',
+    deportivo: '⚽',
+    gastronomia: '🍽️',
+    feria: '🎪',
+    otro: '📌'
+  };
+  return icons[cat] || '📌';
+};
+
+const getInitial = (email: string) => email.charAt(0).toUpperCase();
+---
+
+<Layout title={event.title}>
+  <div class="container" style="margin-top: 2rem;">
+    <a href="/" style="color: var(--text-secondary);">← Volver a eventos</a>
+
+    <div class="main-layout">
+      <main class="content">
+        <article class="event-detail">
+          <div class="event-image-placeholder" style="height: 350px; font-size: 5rem;">🎉</div>
+          <div class="event-detail-content">
+            <span class="event-category">{getCategoryIcon(event.category)} {event.category}</span>
+            <h1 style="margin: 1rem 0;">{event.title}</h1>
+
+            <div class="event-detail-meta">
+              <div class="meta-item">
+                <span>📅</span>
+                <span><strong>Fecha:</strong> {formatDate(event.date)}</span>
+              </div>
+              <div class="meta-item">
+                <span>🕐</span>
+                <span><strong>Hora:</strong> {event.time}</span>
+              </div>
+              <div class="meta-item">
+                <span>📍</span>
+                <span><strong>Lugar:</strong> {event.location}</span>
+              </div>
+              <div class="meta-item">
+                <span>💰</span>
+                <span><strong>Precio:</strong> {event.price}</span>
+              </div>
+              <div class="meta-item">
+                <span>👤</span>
+                <span><strong>Organiza:</strong> {event.organizer}</span>
+              </div>
+            </div>
+
+            <div class="event-description" style="white-space: pre-line;">
+              {event.description}
+            </div>
+
+            <div style="margin-top: 2rem;">
+              <a href="#" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;">
+                📅 Agregar a Google Calendar
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <section class="comments-section">
+          <h3 style="margin-bottom: 1.5rem;">💬 Comentarios ({comments.length})</h3>
+
+          <div id="commentsList">
+            {comments.map(comment => (
+              <div class="comment">
+                <div class="comment-avatar">{getInitial(comment.userEmail)}</div>
+                <div class="comment-body">
+                  <div class="comment-header">
+                    <span class="comment-author">{comment.userEmail.split('@')[0]}</span>
+                    <span class="comment-date">Hace poco</span>
+                  </div>
+                  <p class="comment-text">{comment.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div class="comment-form">
+            <h4 style="margin-bottom: 1rem;">Deja un comentario</h4>
+            <textarea id="commentText" placeholder="Escribe tu comentario..."></textarea>
+            <button id="submitComment" class="btn btn-primary">Publicar Comentario</button>
+            <p id="loginPrompt" style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.9rem;">
+              <a href="#" id="showLogin">Inicia sesión</a> para comentar
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+        <div class="sidebar-widget">
+          <h3>📢 Anúnciate aquí</h3>
+          <div class="ad-placeholder">
+            <div>
+              <p style="font-size: 2rem;">📢</p>
+              <p>Espacio publicitario</p>
+              <p style="font-size: 0.8rem;">300x250</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-widget">
+          <h3>📅 Más eventos</h3>
+          <ul class="rec-list">
+            <li>
+              <span class="rec-date">Abril 26</span>
+              <span class="rec-title">Clásico Nacional</span>
+            </li>
+            <li>
+              <span class="rec-date">Abril 28</span>
+              <span class="rec-title">Feria del Libro</span>
+            </li>
+            <li>
+              <span class="rec-date">Mayo 3</span>
+              <span class="rec-title">Ruta de la Pupusa</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-widget">
+          <h3>📢 Anúnciate aquí</h3>
+          <div class="ad-placeholder">
+            <div>
+              <p style="font-size: 2rem;">📢</p>
+              <p>Espacio publicitario</p>
+              <p style="font-size: 0.8rem;">300x250</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>

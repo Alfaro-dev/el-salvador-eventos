@@ -1,0 +1,148 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Agregar Evento">
+  <div class="container" style="margin-top: 2rem;">
+    <div class="main-layout">
+      <main class="content">
+        <h1 style="margin-bottom: 0.5rem;">➕ Agregar Evento</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+          Comparte un evento con la comunidad de El Salvador
+        </p>
+
+        <form id="addEventForm" class="add-event-form">
+          <div class="form-group">
+            <label for="title">Título del evento *</label>
+            <input type="text" id="title" name="title" required placeholder="Ej: Festival de la Salsa 2026" />
+          </div>
+
+          <div class="form-group">
+            <label for="description">Descripción *</label>
+            <textarea id="description" name="description" required placeholder="Describe el evento, lineup, actividades..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Fecha *</label>
+              <input type="date" id="date" name="date" required />
+            </div>
+            <div class="form-group">
+              <label for="time">Hora *</label>
+              <input type="text" id="time" name="time" required placeholder="Ej: 6:00 PM" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="location">Lugar *</label>
+            <input type="text" id="location" name="location" required placeholder="Ej: Parque de la Línea, San Salvador" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="category">Categoría *</label>
+              <select id="category" name="category" required>
+                <option value="">Selecciona una categoría</option>
+                <option value="musica">🎵 Música</option>
+                <option value="cultural">🎭 Cultural</option>
+                <option value="deportivo">⚽ Deportivo</option>
+                <option value="gastronomia">🍽️ Gastronomía</option>
+                <option value="feria">🎪 Feria</option>
+                <option value="otro">📌 Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="price">Precio</label>
+              <input type="text" id="price" name="price" placeholder="Ej: Gratis o $15" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="organizer">Organizador</label>
+            <input type="text" id="organizer" name="organizer" placeholder="Nombre de quien organiza" />
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">Publicar Evento</button>
+            <a href="/" class="btn btn-outline">Cancelar</a>
+          </div>
+        </form>
+      </main>
+
+      <aside class="sidebar">
+        <div class="sidebar-widget">
+          <h3>📢 Anúnciate aquí</h3>
+          <div class="ad-placeholder">
+            <div>
+              <p style="font-size: 2rem;">📢</p>
+              <p>Espacio publicitario</p>
+              <p style="font-size: 0.8rem;">300x250</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-widget">
+          <h3>📋 Tips</h3>
+          <ul style="color: var(--text-secondary); padding-left: 1.2rem;">
+            <li style="margin-bottom: 0.5rem;">Incluye toda la información relevante</li>
+            <li style="margin-bottom: 0.5rem;">Agrega el lineup si es evento de música</li>
+            <li style="margin-bottom: 0.5rem;">Especifica si es gratis o tiene costo</li>
+            <li>Incluye la hora de finalización</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-widget">
+          <h3>📢 Anúnciate aquí</h3>
+          <div class="ad-placeholder">
+            <div>
+              <p style="font-size: 2rem;">📢</p>
+              <p>Espacio publicitario</p>
+              <p style="font-size: 0.8rem;">300x250</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { onAuthChange } from '../lib/auth';
+  
+  const form = document.getElementById('addEventForm') as HTMLFormElement;
+  let currentUser: any = null;
+
+  onAuthChange((user) => {
+    currentUser = user;
+    if (!user) {
+      // Redirect to home if not logged in
+      window.location.href = '/';
+    }
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    if (!currentUser) {
+      alert('Debes iniciar sesión para agregar un evento');
+      return;
+    }
+
+    const formData = new FormData(form);
+    const eventData = {
+      title: formData.get('title'),
+      description: formData.get('description'),
+      date: formData.get('date'),
+      time: formData.get('time'),
+      location: formData.get('location'),
+      category: formData.get('category'),
+      price: formData.get('price') || 'Por confirmar',
+      organizer: formData.get('organizer') || 'No especificado'
+    };
+
+    // In production, save to Firebase
+    console.log('Event to save:', eventData);
+    alert('¡Evento publicado! (Demo - Firebase no configurado aún)');
+    window.location.href = '/';
+  });
+</script>

@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Eventos El Salvador</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-content">
+        <a href="/" class="logo">📅 Eventos <span>El Salvador</span></a>
+        <nav class="nav-links">
+          <a href="/">Inicio</a>
+          <a href="/events">Todos los Eventos</a>
+          <button id="loginBtn" class="btn btn-primary">🔓 Iniciar Sesión</button>
+          <div id="userMenu" class="user-menu" style="display: none;">
+            <button id="userBtn" class="user-btn">
+              <span id="userEmail"></span> ▼
+            </button>
+            <div id="userDropdown" class="user-dropdown">
+              <a href="/add-event">➕ Agregar Evento</a>
+              <a href="#" id="logoutBtn">🚪 Cerrar Sesión</a>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>© 2026 Eventos El Salvador — Todos los derechos reservados</p>
+        <p style="margin-top: 0.5rem; opacity: 0.7;">Tu guía de eventos en El Salvador 🇸🇻</p>
+      </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+      <div class="modal-content">
+        <button id="closeModal" class="close-modal">×</button>
+        <h2>🔑 Iniciar Sesión</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+          Inicia sesión para agregar eventos y comentar
+        </p>
+        <button id="googleSignIn" class="google-btn">
+          <svg width="20" height="20" viewBox="0 0 48 48">
+            <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.954,4,4,12.954,4,24c0,11.046,8.954,20,20,20c11.046,0,20-8.954,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+            <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.562,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+            <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.529,35.491,26.854,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,41.07,16.227,44,24,44z"/>
+            <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+          </svg>
+          Continuar con Google
+        </button>
+      </div>
+    </div>
+
+    <script>
+      import { onAuthChange, loginWithGoogle, logout } from '../lib/auth';
+      
+      const loginBtn = document.getElementById('loginBtn');
+      const userMenu = document.getElementById('userMenu');
+      const userBtn = document.getElementById('userBtn');
+      const userEmailEl = document.getElementById('userEmail');
+      const userDropdown = document.getElementById('userDropdown');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const authModal = document.getElementById('authModal');
+      const closeModal = document.getElementById('closeModal');
+      const googleSignIn = document.getElementById('googleSignIn');
+
+      function showModal() { authModal?.classList.add('open'); }
+      function hideModal() { authModal?.classList.remove('open'); }
+
+      loginBtn?.addEventListener('click', showModal);
+      closeModal?.addEventListener('click', hideModal);
+      authModal?.addEventListener('click', (e) => { if (e.target === authModal) hideModal(); });
+
+      googleSignIn?.addEventListener('click', async () => {
+        try {
+          await loginWithGoogle();
+          hideModal();
+        } catch (err) {
+          console.error(err);
+          alert('Error al iniciar sesión');
+        }
+      });
+
+      userBtn?.addEventListener('click', () => userDropdown?.classList.toggle('open'));
+      document.addEventListener('click', (e) => {
+        if (!userBtn?.contains(e.target as Node)) {
+          userDropdown?.classList.remove('open');
+        }
+      });
+
+      logoutBtn?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await logout();
+        window.location.reload();
+      });
+
+      onAuthChange((user) => {
+        if (user) {
+          loginBtn.style.display = 'none';
+          userMenu.style.display = 'block';
+          userEmailEl.textContent = user.email;
+        } else {
+          loginBtn.style.display = 'block';
+          userMenu.style.display = 'none';
+        }
+      });
+    </script>
+  </body>
+</html>

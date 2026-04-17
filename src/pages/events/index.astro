@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const sampleEvents = [
+  { id: '1', title: 'Festival de la Rosa 2026', date: '2026-04-25', time: '6:00 PM', location: 'Parque de la Línea', category: 'musica', price: 'Gratis' },
+  { id: '2', title: 'Feria del Libro de San Salvador', date: '2026-04-28', time: '10:00 AM', location: 'Centro de Arte', category: 'cultural', price: 'Gratis' },
+  { id: '3', title: 'Clásico Nacional: Águila vs Fas', date: '2026-04-26', time: '3:00 PM', location: 'Estadio Cuscatlán', category: 'deportivo', price: '$10 - $25' },
+  { id: '4', title: 'Ruta de la Pupusa', date: '2026-05-03', time: '9:00 AM', location: 'Suchitoto', category: 'gastronomia', price: '$5' },
+  { id: '5', title: 'Expojoyería El Salvador', date: '2026-05-10', time: '10:00 AM', location: 'Crowne Plaza', category: 'feria', price: 'Gratis' },
+];
+
+const formatDate = (dateStr: string) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+};
+
+const getCategoryIcon = (cat: string) => {
+  const icons: Record<string, string> = {
+    musica: '🎵', cultural: '🎭', deportivo: '⚽', gastronomia: '🍽️', feria: '🎪', otro: '📌'
+  };
+  return icons[cat] || '📌';
+};
+---
+
+<Layout title="Todos los Eventos">
+  <div class="container" style="margin-top: 2rem;">
+    <h1 style="margin-bottom: 1.5rem;">📅 Todos los Eventos</h1>
+
+    <div class="categories">
+      <button class="category-btn active">Todos</button>
+      <button class="category-btn">🎵 Música</button>
+      <button class="category-btn">🎭 Cultural</button>
+      <button class="category-btn">⚽ Deportes</button>
+      <button class="category-btn">🍽️ Gastronomía</button>
+      <button class="category-btn">🎪 Ferias</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+      {sampleEvents.map(event => (
+        <article class="event-card">
+          <div class="event-image-placeholder" style="height: 150px; font-size: 2rem;">{getCategoryIcon(event.category)}</div>
+          <div class="event-content">
+            <span class="event-category">{getCategoryIcon(event.category)} {event.category}</span>
+            <h3 class="event-title">
+              <a href={`/events/${event.id}`}>{event.title}</a>
+            </h3>
+            <div class="event-meta">
+              <span>📅 {formatDate(event.date)}</span>
+              <span>🕐 {event.time}</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">📍 {event.location}</p>
+            <div class="event-footer">
+              <span class="event-price">{event.price}</span>
+              <a href={`/events/${event.id}`} class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.85rem;">Ver →</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>
